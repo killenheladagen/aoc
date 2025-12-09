@@ -1,0 +1,56 @@
+(load "../aoc")
+(require 'uiop)
+
+(defun read-csv-int-file (file)
+  (mapcar (lambda (line)
+            (mapcar #'parse-integer
+                    (uiop:split-string line :separator '(#\,))))
+          (uiop:read-file-lines file)))
+
+(defun ² (x) (* x x))
+
+(defun distance² (a b) (reduce #'+ (mapcar #'² (mapcar #'- a b))))
+
+(defun all-pairs (list)
+  (flet ((f (x) (mapcar (lambda (y) (cons (car x) y)) (cdr x))))
+    (mapcan #'identity (remove-if #'null (maplist #'f list)))))
+
+(defun all-distances (list)
+  (mapcar (lambda (x) (cons (distance² (car x) (cdr x)) x)) (all-pairs list)))
+
+(defun car< (a b) (< (car a) (car b)))
+
+(defun as-num (a)
+  (+ (* 10000000000 (car a)) (* 100000 (cadr a)) (caddr a)))
+
+(defun merge-circuits (item list)
+  (let ((did-change))
+    (flet ((extend-item-and-purge (x)
+             (if (intersection item x)
+                 (progn (setf did-change t)
+                        (setf item (union item x))
+                        nil)
+                 x)))
+      (let ((purged-list (mapcar #'extend-item-and-purge list)))
+        (values (remove-if #'null (cons item purged-list)) did-change)))))
+
+(defun form-circuits (n circuits closest)
+  (if (= 0 n)
+      circuits
+      (multiple-value-bind (new-circuites did-change)
+          (merge-circuits (car closest) circuits)
+        (form-circuits (- n (if did-change 1 0))
+                       new-circuites
+                       (cdr closest)))))
+
+(defun product-of-closest-circuits (file)
+  (let* ((num-to-find (if (string= file "test.txt") 10 1000))
+         (boxes (read-csv-int-file file))
+         (ordered-boxes
+           (mapcar (lambda (x) (list (as-num (cadr x)) (as-num (cddr x))))
+                   (sort (all-distances boxes) #'car<)))
+         (circuits (form-circuits num-to-find (mapcar #'list (mapcar #'as-num boxes)) ordered-boxes))
+         (sizes (sort (mapcar #'length circuits) #'>)))
+    (reduce #'* (subseq sizes 0 3))))
+
+(aoc (lambda (file) (product-of-closest-circuits file)) 40)
