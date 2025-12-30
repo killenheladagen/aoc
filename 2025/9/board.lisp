@@ -1,16 +1,15 @@
 (require 'uiop)
 
+(defstruct sparse-board initial-element width height positions)
+
 (defun make-empty-board (dim &key initial-element)
-  (make-array (list (imagpart dim) (realpart dim)) :initial-element initial-element))
+  (make-sparse-board :initial-element initial-element
+                     :width (realpart dim)
+                     :height (imagpart dim)
+                     :positions (make-hash-table)))
 
-(defun read-board-file (f)
-  (let* ((rows (mapcar (lambda (string) (coerce string 'list))
-                       (uiop:read-file-lines f)))
-         (num-cols (length (car rows))))
-    (make-array (list (length rows) num-cols) :initial-contents rows)))
-
-(defun board-width (b) (array-dimension b 1))
-(defun board-height (b) (array-dimension b 0))
+(defun board-width (b) (sparse-board-width b))
+(defun board-height (b) (sparse-board-height b))
 (defun board-dimensions (b) (complex (board-width b) (board-height b)))
 
 (defun inside-board-dim (pos dim)
@@ -21,10 +20,10 @@
 
 (defun at (pos b)
   (when (inside-board pos b)
-    (aref b (imagpart pos) (realpart pos))))
+    (or (gethash pos (sparse-board-positions b)) (sparse-board-initial-element b))))
 
 (defun set-at (c pos b)
-  (setf (aref b (imagpart pos) (realpart pos)) c))
+  (setf (gethash pos (sparse-board-positions b)) c))
 
 (defun for-each-pos-on-board (f b)
   (loop for y from 0 to (1- (board-height b)) do

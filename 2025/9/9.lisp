@@ -54,30 +54,57 @@
 (defun rotate-left (x)
   (append (cdr x) (list (car x))))
 
+(defun point-strictly-inside-rect (p rect)
+  (destructuring-bind (a . b) rect
+    (and (< (realpart a) (realpart p) (realpart b))
+         (< (imagpart a) (imagpart p) (imagpart b)))))
+
+(defun line-passes-inside-rect (line rect)
+  ;;(format t "line ~a inside rect ~a?~%" line rect)
+  (let ((points (expand-line-between (car line) (cdr line))))
+    (some (lambda (p) (point-strictly-inside-rect p rect)) points)))
+
+(defun line-passes-inside-rect (line rect)
+  (destructuring-bind (top-left . bottom-right) rect
+    (let ((left (realpart top-left))
+          (right (realpart bottom-right))
+          (top (imagpart top-left))
+          (bottom (imagpart bottom-right)))
+      (destructuring-bind (a . b) line
+        (let ((x1 (realpart a))
+              (y1 (imagpart a))
+              (x2 (realpart b))
+              (y2 (imagpart b)))
+          (let ((passes
+                  (if (= y1 y2)
+                      (and (< top y1 bottom)
+                           (< (min x1 x2) right)
+                           (< left (max x1 x2)))
+                      (and (< left x1 bottom)
+                           (< (min y1 y2) bottom)
+                           (< top (max y1 y2))))))
+            passes))))))
+
+(defun normalize-rect (unnormal-rect)
+  (destructuring-bind (a . b) unnormal-rect
+    (let* ((corners (list a b)))
+      (destructuring-bind (xs ys)
+          (mapcar (lambda (f) (mapcar f corners)) (list #'realpart #'imagpart))
+        (cons (complex (apply #'min xs) (apply #'min ys))
+              (complex (apply #'max xs) (apply #'max ys)))))))
+
 (defun area-of-largest-valid-rect (file)
-  (let* ((red-tiles (mapcar (lambda (xy) (complex (car xy) (cadr xy)))
-                            (read-csv-int-file file)))
-         (dim (+ #C(2 2) (complex-max red-tiles)))
-         (board (make-empty-board dim :initial-element #\.))
-         (fill-start (+ #C(1 1) (car red-tiles))))
-    (flet ((draw-green-line (a b)
-             (let ((c (if (= 0 (realpart (step-towards a b))) #\| #\―)))
-               (mapc (lambda (pos) (set-at c pos board)) (expand-line-between a b)))))
-      (mapc #'draw-green-line red-tiles (rotate-left red-tiles)))
-    (mapc (lambda (pos) (set-at #\R pos board)) red-tiles)
-    (flood-fill #\F fill-start board)
-    (flet ((rect-contains-empty-points (pair)
-             (destructuring-bind (a . b) pair
-               (destructuring-bind (x1 x2) (sort (mapcar #'realpart (list a b)) #'<)
-                 (destructuring-bind (y1 y2) (sort (mapcar #'imagpart (list a b)) #'<)
-                   (loop for y from y1 to y2 do
-                     (loop for x from x1 to x2 do
-                       (when (eq (at (complex x y) board) #\.)
-                         (return-from rect-contains-empty-points t)))))))))
-      ;;(print-board board)
-      ;;(format t "~%")
-      (reduce #'max (mapcar #'area
-                            (remove-if #'rect-contains-empty-points (all-pairs red-tiles)))))))
+  (let* ((red-corners (mapcar (lambda (xy) (complex (car xy) (cadr xy)))
+                              (read-csv-int-file file)))
+         (green-lines (mapcar #'cons (cons (car (last red-corners)) red-corners) red-corners))
+         (all-rects (mapcar #'normalize-rect (all-pairs red-corners))))
+    (flet ((contains-only-red-and-green (rect)
+             (notany (lambda (line) (line-passes-inside-rect line rect)) green-lines)))
+      (let ((valid-rects (remove-if-not #'contains-only-red-and-green all-rects)))
+        (mapc (lambda (x)
+                (format t "~a: ~a~%" (area x) x))
+              valid-rects)
+        (reduce #'max (mapcar #'area valid-rects))))))
 
 (aoc (lambda (file) (area-of-largest-rect file)) 50
      (lambda (file) (area-of-largest-valid-rect file)) 24)
