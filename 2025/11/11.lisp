@@ -1,0 +1,21 @@
+(load "../aoc")
+(require 'cl-ppcre)
+(require 'uiop)
+
+(defun read-device-connection-file (file)
+  (flet ((string-to-symbol (x) (intern (string-upcase x))))
+    (mapcar (lambda (line)
+              (mapcar #'string-to-symbol (cl-ppcre:split " " (remove #\: line))))
+            (uiop:read-file-lines file))))
+
+(defun num-paths-leading-from-you-to-out (file)
+  (let* ((graph (read-device-connection-file file))
+         (count 0))
+    (labels ((traverse-and-count (node)
+               (if (eq node 'out)
+                   (incf count)
+                   (mapc #'traverse-and-count (cdr (assoc node graph))))))
+      (traverse-and-count 'you))
+    count))
+
+(aoc (lambda (file) (num-paths-leading-from-you-to-out file)) 5)
