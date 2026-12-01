@@ -9,7 +9,7 @@ fn read_numbers_file(filename: &str) -> Vec<i64> {
         .collect()
 }
 
-fn prod_of_frequent_numbers(n: usize, filename: &str) -> i64 {
+fn prod_of_frequent_numbers(n: usize, least_frequent: bool, filename: &str) -> i64 {
     let numbers: Vec<i64> = read_numbers_file(filename);
     let mut freqs: HashMap<i64, usize> = HashMap::new();
     for x in &numbers {
@@ -17,11 +17,13 @@ fn prod_of_frequent_numbers(n: usize, filename: &str) -> i64 {
     }
     let mut numbers = freqs.keys().cloned().collect::<Vec<i64>>();
     numbers.sort_by(|a, b| {
-        freqs
-            .get(b)
-            .copied()
-            .unwrap()
-            .cmp(&freqs.get(a).copied().unwrap())
+        let fa = freqs.get(a).copied().unwrap();
+        let fb = freqs.get(b).copied().unwrap();
+        if least_frequent {
+            fa.cmp(&fb)
+        } else {
+            fb.cmp(&fa)
+        }
     });
     let mut prod: i64 = 1;
     for i in 0..n {
@@ -35,11 +37,20 @@ mod test {
     use super::*;
 
     #[test]
-    fn prod_of_3_frequent_numbers() {
-        assert_eq!(186276, prod_of_frequent_numbers(3, "data/1/test.txt"));
+    fn prod_of_3_most_frequent_numbers() {
+        assert_eq!(
+            186276,
+            prod_of_frequent_numbers(3, false, "data/1/test.txt")
+        );
+    }
+
+    #[test]
+    fn prod_of_3_least_frequent_numbers() {
+        assert_eq!(193050, prod_of_frequent_numbers(3, true, "data/1/test.txt"));
     }
 }
 
 fn main() {
-    println!("{}", prod_of_frequent_numbers(3, "data/1/input.txt"));
+    println!("{}", prod_of_frequent_numbers(3, false, "data/1/input.txt"));
+    println!("{}", prod_of_frequent_numbers(3, true, "data/1/input.txt"));
 }
