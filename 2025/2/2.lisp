@@ -5,9 +5,9 @@
 (defun read-range-file (file)
   (mapcar (lambda (line)
             (cl-ppcre:register-groups-bind
-                ((#'parse-integer a) (#'parse-integer b))
-                ("(.+)-(.+)" line)
-              (cons a b)))
+             ((#'parse-integer a) (#'parse-integer b))
+             ("(.+)-(.+)" line)
+             (cons a b)))
           (uiop:read-file-lines file)))
 
 (defun equal-halves-p (id)

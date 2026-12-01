@@ -1,7 +1,10 @@
 use std::collections::HashMap;
+use std::env;
 use std::fs::read_to_string;
+use std::path::Path;
+use std::path::PathBuf;
 
-fn read_numbers_file(filename: &str) -> Vec<i64> {
+fn read_numbers_file<P: AsRef<Path>>(filename: P) -> Vec<i64> {
     read_to_string(filename)
         .unwrap()
         .lines()
@@ -9,7 +12,7 @@ fn read_numbers_file(filename: &str) -> Vec<i64> {
         .collect()
 }
 
-fn prod_of_frequent_numbers(n: usize, least_frequent: bool, filename: &str) -> i64 {
+fn prod_of_frequent_numbers<P: AsRef<Path>>(n: usize, least_frequent: bool, filename: P) -> i64 {
     let numbers: Vec<i64> = read_numbers_file(filename);
     let mut freqs: HashMap<i64, usize> = HashMap::new();
     for x in &numbers {
@@ -32,25 +35,24 @@ fn prod_of_frequent_numbers(n: usize, least_frequent: bool, filename: &str) -> i
     prod
 }
 
-#[cfg(test)]
-mod test {
-    use super::*;
+fn prod_of_3_most_frequent_numbers(filename: &Path) -> i64 {
+    prod_of_frequent_numbers(3, false, filename)
+}
 
-    #[test]
-    fn prod_of_3_most_frequent_numbers() {
-        assert_eq!(
-            186276,
-            prod_of_frequent_numbers(3, false, "data/1/test.txt")
-        );
-    }
+fn prod_of_3_least_frequent_numbers(filename: &Path) -> i64 {
+    prod_of_frequent_numbers(3, true, filename)
+}
 
-    #[test]
-    fn prod_of_3_least_frequent_numbers() {
-        assert_eq!(193050, prod_of_frequent_numbers(3, true, "data/1/test.txt"));
-    }
+fn data_dir() -> PathBuf {
+    Path::new("data").join(env::current_exe().unwrap().file_name().unwrap())
+}
+
+fn aoc(func: fn(&Path) -> i64, test_result: i64) {
+    assert_eq!(test_result, func(&data_dir().join("test.txt")));
+    println!("{}", func(&data_dir().join("input.txt")));
 }
 
 fn main() {
-    println!("{}", prod_of_frequent_numbers(3, false, "data/1/input.txt"));
-    println!("{}", prod_of_frequent_numbers(3, true, "data/1/input.txt"));
+    aoc(prod_of_3_most_frequent_numbers, 186276);
+    aoc(prod_of_3_least_frequent_numbers, 193050);
 }
