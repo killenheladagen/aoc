@@ -1,8 +1,7 @@
+use aoc::aoc::aoc;
 use std::collections::HashMap;
-use std::env;
 use std::fs::read_to_string;
 use std::path::Path;
-use std::path::PathBuf;
 
 fn read_numbers_file<P: AsRef<Path>>(filename: P) -> Vec<i64> {
     read_to_string(filename)
@@ -41,15 +40,6 @@ fn prod_of_3_most_frequent_numbers(filename: &Path) -> i64 {
 
 fn prod_of_3_least_frequent_numbers(filename: &Path) -> i64 {
     prod_of_frequent_numbers(3, true, filename)
-}
-
-fn data_dir() -> PathBuf {
-    Path::new("data").join(env::current_exe().unwrap().file_name().unwrap())
-}
-
-fn aoc(func: fn(&Path) -> i64, test_result: i64) {
-    assert_eq!(test_result, func(&data_dir().join("test.txt")));
-    println!("{}", func(&data_dir().join("input.txt")));
 }
 
 fn main() {

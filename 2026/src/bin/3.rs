@@ -1,8 +1,7 @@
+use aoc::aoc::aoc;
 use std::cmp::min;
-use std::env;
 use std::fs::read_to_string;
 use std::path::Path;
-use std::path::PathBuf;
 
 fn read_map<P: AsRef<Path>>(filename: P) -> Vec<String> {
     read_to_string(filename)
@@ -100,15 +99,6 @@ fn number_of_squares(filename: &Path) -> i64 {
 
 fn number_of_rotated_squares(filename: &Path) -> i64 {
     number_of_squares_ex(filename, true)
-}
-
-fn data_dir() -> PathBuf {
-    Path::new("data").join(env::current_exe().unwrap().file_name().unwrap())
-}
-
-fn aoc(func: fn(&Path) -> i64, test_result: i64) {
-    assert_eq!(test_result, func(&data_dir().join("test.txt")));
-    println!("{}", func(&data_dir().join("input.txt")));
 }
 
 fn main() {
