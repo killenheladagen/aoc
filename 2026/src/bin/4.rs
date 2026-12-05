@@ -58,7 +58,19 @@ fn total_fewest_number_of_barcode_instructions(filename: &Path) -> i64 {
         .unwrap()
 }
 
+fn fewest_number_of_joined_barcode_instructions(filename: &Path) -> i64 {
+    let long_barcode = read_to_string(filename)
+        .unwrap()
+        .lines()
+        .map(|s| s.to_string())
+        .reduce(|a: String, b: String| a + &b)
+        .unwrap();
+    fewest_number_of_barcode_instructions(&(long_barcode.trim_matches('?').replace("?", ".")))
+        as i64
+}
+
 fn main() {
     assert_eq!(fewest_number_of_barcode_instructions("o..v...y"), 5);
     aoc(total_fewest_number_of_barcode_instructions, 31);
+    aoc(fewest_number_of_joined_barcode_instructions, 16);
 }
