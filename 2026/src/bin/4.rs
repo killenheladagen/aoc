@@ -1,5 +1,6 @@
 use aoc::aoc::aoc;
 use regex::Regex;
+use regex::RegexBuilder;
 use std::fs::read_to_string;
 use std::iter;
 use std::path::Path;
@@ -30,11 +31,26 @@ fn expand_dots(pattern: &str) -> Vec<String> {
     }
 }
 
+fn simplify_regex(pat: &str) -> String {
+    let mut simplified = pat.to_string();
+    for num_dots in (1..40).rev() {
+        let re = Regex::new(&(r"\.".repeat(num_dots))).unwrap();
+        simplified = re
+            .replace_all(&simplified, format!("[a-z]{}{}{}", "{", num_dots, "}"))
+            .to_string();
+    }
+    simplified
+}
+
 fn fewest_number_of_barcode_instructions(barcode: &str) -> usize {
     if barcode.len() <= 1 {
         return 1;
     }
-    let re = Regex::new(&barcode).unwrap();
+    let re = RegexBuilder::new(&simplify_regex(&barcode))
+        .size_limit(100 * 1024 * 1024)
+        .unicode(false)
+        .build()
+        .unwrap();
     for pat_len in 1..barcode.len() + 1 {
         let expanded = expand_dots(&barcode[..pat_len]);
         for short_pat in expanded {
@@ -65,8 +81,8 @@ fn fewest_number_of_joined_barcode_instructions(filename: &Path) -> i64 {
         .map(|s| s.to_string())
         .reduce(|a: String, b: String| a + &b)
         .unwrap();
-    fewest_number_of_barcode_instructions(&(long_barcode.trim_matches('?').replace("?", ".")))
-        as i64
+    let trimmed = long_barcode.trim_matches('?').replace("?", ".");
+    fewest_number_of_barcode_instructions(&trimmed) as i64
 }
 
 fn main() {
