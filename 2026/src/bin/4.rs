@@ -60,8 +60,5 @@ fn total_fewest_number_of_barcode_instructions(filename: &Path) -> i64 {
 
 fn main() {
     assert_eq!(fewest_number_of_barcode_instructions("o..v...y"), 5);
-    aoc(
-        total_fewest_number_of_barcode_instructions,
-        3 + 2 + 5 + 4 + 1 + 1,
-    );
+    aoc(total_fewest_number_of_barcode_instructions, 31);
 }
