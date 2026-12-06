@@ -18,8 +18,8 @@ fn read_buttons(filename: &Path) -> Vec<String> {
         .collect::<Vec<String>>()
 }
 
-fn press_button(button: &str, shown: i64) -> i64 {
-    match button {
+fn press_button(button: &str, shown: i64, max_shown: Option<i64>) -> i64 {
+    let new_shown = match button {
         "oct" => format!("{:o}", shown).parse::<i64>().unwrap(),
         "bksp" => shown / 10,
         _ => {
@@ -38,39 +38,70 @@ fn press_button(button: &str, shown: i64) -> i64 {
                 },
             }
         }
+    };
+    if let Some(x) = max_shown {
+        if new_shown > x {
+            return shown;
+        }
     }
+    new_shown
 }
 
 fn press_all_buttons(
     numbers_reached: &mut HashSet<i64>,
     buttons: &Vec<String>,
     shown: i64,
-    presses_left: i64,
+    presses_left: Option<i64>,
+    max_shown: Option<i64>,
 ) {
+    if numbers_reached.contains(&shown) && presses_left == None {
+        return;
+    }
     numbers_reached.insert(shown);
-    if presses_left > 0 {
-        for b in buttons {
-            press_all_buttons(
-                numbers_reached,
-                buttons,
-                press_button(&b, shown),
-                presses_left - 1,
-            );
+    match presses_left {
+        Some(0) => {}
+        _ => {
+            for b in buttons {
+                press_all_buttons(
+                    numbers_reached,
+                    buttons,
+                    press_button(&b, shown, max_shown),
+                    if let Some(x) = presses_left {
+                        Some(x - 1)
+                    } else {
+                        None
+                    },
+                    max_shown,
+                );
+            }
         }
     }
 }
 
-fn sum_of_every_number_reachable_in_most_3_presses(filename: &Path) -> i64 {
+fn sum(v: &HashSet<i64>) -> i64 {
+    v.iter().cloned().reduce(|a, b| a + b).unwrap()
+}
+
+fn sum_of_reachable_numbers(
+    filename: &Path,
+    num_presses: Option<i64>,
+    max_shown: Option<i64>,
+) -> i64 {
     let buttons = read_buttons(filename);
     let mut numbers_reached = HashSet::new();
-    press_all_buttons(&mut numbers_reached, &buttons, 0, 3);
-    numbers_reached
-        .iter()
-        .cloned()
-        .reduce(|a, b| a + b)
-        .unwrap()
+    press_all_buttons(&mut numbers_reached, &buttons, 0, num_presses, max_shown);
+    sum(&numbers_reached)
+}
+
+fn sum_of_every_number_reachable_in_most_3_presses(filename: &Path) -> i64 {
+    sum_of_reachable_numbers(filename, Some(3), None)
+}
+
+fn sum_of_every_number_with_4_digit_cap(filename: &Path) -> i64 {
+    sum_of_reachable_numbers(filename, None, Some(9999))
 }
 
 fn main() {
     aoc(sum_of_every_number_reachable_in_most_3_presses, 4268);
+    aoc(sum_of_every_number_with_4_digit_cap, 35332647);
 }
