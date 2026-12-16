@@ -1,6 +1,7 @@
 use aoc::aoc::{aoc_string, read_lines_into_hash};
 use std::collections::HashMap;
 use std::path::Path;
+use std::str::FromStr;
 
 fn extend_seed(seed: &str, step: usize) -> String {
     let slice = &seed[step - 1..2 * step - 1];
@@ -17,16 +18,16 @@ fn extend_and_retrieve_password(seed: &str, loc: (usize, usize), step: usize) ->
     }
 }
 
-fn get_and_parse_usize(hash: &HashMap<String, String>, key: &str) -> Option<usize> {
-    Some(hash.get(key)?.parse().unwrap())
+fn get_and_parse<T: FromStr>(hash: &HashMap<String, String>, key: &str) -> Option<T> {
+    hash.get(key)?.parse().ok()
 }
 
 fn password(filename: &Path) -> String {
     let input = read_lines_into_hash(filename, ": ");
     let seed = input.get("Seed").unwrap();
     let loc = (
-        get_and_parse_usize(&input, "Password start").unwrap(),
-        get_and_parse_usize(&input, "Password length").unwrap(),
+        get_and_parse::<usize>(&input, "Password start").unwrap(),
+        get_and_parse::<usize>(&input, "Password length").unwrap(),
     );
     extend_and_retrieve_password(seed, loc, 1)
 }
