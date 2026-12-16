@@ -35,5 +35,5 @@ fn location_of_shovel(filename: &Path) -> String {
 }
 
 fn main() {
-    aoc_string(location_of_shovel, "10185,13797".to_string());
+    aoc_string(location_of_shovel, "10185,13797");
 }

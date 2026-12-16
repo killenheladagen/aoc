@@ -13,7 +13,7 @@ pub fn aoc(func: fn(&Path) -> i64, test_result: i64) {
     println!("{}", func(&data_dir().join("input.txt")));
 }
 
-pub fn aoc_string(func: fn(&Path) -> String, test_result: String) {
+pub fn aoc_string(func: fn(&Path) -> String, test_result: &str) {
     assert_eq!(func(&data_dir().join("test.txt")), test_result);
     let res = func(&data_dir().join("input.txt"));
     println!("{}", &res);
