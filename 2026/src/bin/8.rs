@@ -9,13 +9,15 @@ fn extend_seed(seed: &str, step: usize) -> String {
     format!("{seed}{rev_slice}")
 }
 
-fn extend_and_retrieve_password(seed: &str, loc: (usize, usize), step: usize) -> String {
-    if loc.0 + loc.1 < seed.len() {
-        seed[loc.0 - 1..loc.0 - 1 + loc.1].to_string()
-    } else {
-        let new_seed = extend_seed(seed, step);
-        extend_and_retrieve_password(&new_seed, loc, step + 1)
+fn extend_and_retrieve_password(seed: &str, loc: (usize, usize)) -> String {
+    let mut long_string = seed.to_string();
+    for step in 1.. {
+        if loc.0 + loc.1 < long_string.len() {
+            return long_string[loc.0 - 1..loc.0 - 1 + loc.1].to_string();
+        }
+        long_string = extend_seed(&long_string, step);
     }
+    "Never reached".to_string()
 }
 
 fn get_and_parse<T: FromStr>(hash: &HashMap<String, String>, key: &str) -> Option<T> {
@@ -29,7 +31,7 @@ fn password(filename: &Path) -> String {
         get_and_parse::<usize>(&input, "Password start").unwrap(),
         get_and_parse::<usize>(&input, "Password length").unwrap(),
     );
-    extend_and_retrieve_password(seed, loc, 1)
+    extend_and_retrieve_password(seed, loc)
 }
 
 fn main() {
