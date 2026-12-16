@@ -1,7 +1,6 @@
-use aoc::aoc::aoc_string;
+use aoc::aoc::{aoc_string, read_lines_into_hash};
 use regex::regex;
 use std::collections::HashMap;
-use std::fs::read_to_string;
 use std::path::Path;
 
 fn coordinates(location: &str, hints: &HashMap<String, String>) -> (i32, i32) {
@@ -26,14 +25,7 @@ fn coordinates(location: &str, hints: &HashMap<String, String>) -> (i32, i32) {
 }
 
 fn read_hints_file(filename: &Path) -> HashMap<String, String> {
-    read_to_string(filename)
-        .unwrap()
-        .lines()
-        .map(|x| {
-            let (loc, text) = x.split_once(" is ").unwrap();
-            (loc.to_string(), text.to_string())
-        })
-        .collect()
+    read_lines_into_hash(filename, " is ")
 }
 
 fn location_of_shovel(filename: &Path) -> String {
