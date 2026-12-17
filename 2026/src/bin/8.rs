@@ -17,7 +17,6 @@ fn extend_and_retrieve_password(seed: &str, loc: (usize, usize)) -> String {
             return String::from_utf8_lossy(&long_string[loc.0 - 1..loc.0 - 1 + loc.1]).to_string();
         }
         extend_seed(&mut long_string, step);
-        println!("{}", long_string);
     }
     panic!("Never reached");
 }
