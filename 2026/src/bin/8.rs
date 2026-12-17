@@ -3,10 +3,10 @@ use std::collections::HashMap;
 use std::path::Path;
 use std::str::FromStr;
 
-fn extend_seed(seed: &str, step: usize) -> String {
+fn extend_seed(seed: &mut String, step: usize) {
     let slice = &seed[step - 1..2 * step - 1];
     let rev_slice: String = slice.chars().rev().collect();
-    format!("{seed}{rev_slice}")
+    seed.push_str(&rev_slice);
 }
 
 fn extend_and_retrieve_password(seed: &str, loc: (usize, usize)) -> String {
@@ -15,7 +15,7 @@ fn extend_and_retrieve_password(seed: &str, loc: (usize, usize)) -> String {
         if loc.0 + loc.1 < long_string.len() {
             return long_string[loc.0 - 1..loc.0 - 1 + loc.1].to_string();
         }
-        long_string = extend_seed(&long_string, step);
+        extend_seed(&mut long_string, step);
     }
     panic!("Never reached");
 }
