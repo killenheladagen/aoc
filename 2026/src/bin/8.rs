@@ -1,6 +1,5 @@
 use aoc::aoc::{aoc_string, read_lines_into_hash};
 use std::collections::HashMap;
-use std::iter::repeat;
 use std::path::Path;
 use std::str::FromStr;
 
@@ -23,22 +22,14 @@ fn source_char(seed_len: usize, index: usize) -> usize {
 }
 
 fn extend_and_retrieve_password(seed: &str, loc: (usize, usize)) -> String {
-    let cap = loc.0 + loc.1;
-    let mut long_string = Vec::with_capacity(cap);
-    long_string.extend_from_slice(&seed.as_bytes());
-    long_string.extend(repeat(0).take(cap - seed.len()));
-    let password: Vec<u8> = (loc.0 - 1..loc.0 - 1 + loc.1)
+    (loc.0 - 1..loc.0 - 1 + loc.1)
         .map(|mut index| {
-            loop {
-                let c = long_string[index];
-                if c != 0 {
-                    return c;
-                }
+            while index >= seed.len() {
                 index = source_char(seed.len(), index);
             }
+            seed.chars().nth(index).unwrap()
         })
-        .collect();
-    String::from_utf8_lossy(&password).to_string()
+        .collect()
 }
 
 fn get_and_parse<T: FromStr>(hash: &HashMap<String, String>, key: &str) -> Option<T> {
