@@ -36,16 +36,25 @@ fn get_and_parse<T: FromStr>(hash: &HashMap<String, String>, key: &str) -> Optio
     hash.get(key)?.parse().ok()
 }
 
-fn password(filename: &Path) -> String {
+fn password(filename: &Path, start_offset: usize) -> String {
     let input = read_lines_into_hash(filename, ": ");
     let seed = input.get("Seed").unwrap();
     let loc = (
-        get_and_parse::<usize>(&input, "Password start").unwrap(),
+        get_and_parse::<usize>(&input, "Password start").unwrap() + start_offset,
         get_and_parse::<usize>(&input, "Password length").unwrap(),
     );
     extend_and_retrieve_password(seed, loc)
 }
 
+fn password_a(filename: &Path) -> String {
+    password(filename, 0)
+}
+
+fn password_b(filename: &Path) -> String {
+    password(filename, 100000000000000)
+}
+
 fn main() {
-    aoc_string(password, "dceacbed");
+    aoc_string(password_a, "dceacbed");
+    aoc_string(password_b, "edebcaac");
 }
