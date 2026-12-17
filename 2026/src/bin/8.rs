@@ -17,7 +17,7 @@ fn extend_and_retrieve_password(seed: &str, loc: (usize, usize)) -> String {
         }
         long_string = extend_seed(&long_string, step);
     }
-    "Never reached".to_string()
+    panic!("Never reached");
 }
 
 fn get_and_parse<T: FromStr>(hash: &HashMap<String, String>, key: &str) -> Option<T> {
