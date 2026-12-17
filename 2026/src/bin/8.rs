@@ -10,7 +10,8 @@ fn extend_seed(seed: &mut String, step: usize) {
 }
 
 fn extend_and_retrieve_password(seed: &str, loc: (usize, usize)) -> String {
-    let mut long_string = seed.to_string();
+    let mut long_string = String::with_capacity(loc.0 + loc.1);
+    long_string.push_str(seed);
     for step in 1.. {
         if loc.0 + loc.1 < long_string.len() {
             return long_string[loc.0 - 1..loc.0 - 1 + loc.1].to_string();
