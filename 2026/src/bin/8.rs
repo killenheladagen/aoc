@@ -3,18 +3,18 @@ use std::collections::HashMap;
 use std::path::Path;
 use std::str::FromStr;
 
-fn extend_seed(seed: &mut String, step: usize) {
-    let slice = &seed[step - 1..2 * step - 1];
-    let rev_slice: String = slice.chars().rev().collect();
-    seed.push_str(&rev_slice);
+fn extend_seed(seed: &mut Vec<u8>, step: usize) {
+    for i in (step - 1..2 * step - 1).rev() {
+        seed.push(seed[i]);
+    }
 }
 
 fn extend_and_retrieve_password(seed: &str, loc: (usize, usize)) -> String {
-    let mut long_string = String::with_capacity(loc.0 + loc.1);
-    long_string.push_str(seed);
+    let mut long_string = Vec::with_capacity(loc.0 + loc.1);
+    long_string.extend_from_slice(&seed.as_bytes());
     for step in 1.. {
         if loc.0 + loc.1 < long_string.len() {
-            return long_string[loc.0 - 1..loc.0 - 1 + loc.1].to_string();
+            return String::from_utf8_lossy(&long_string[loc.0 - 1..loc.0 - 1 + loc.1]).to_string();
         }
         extend_seed(&mut long_string, step);
         println!("{}", long_string);
